@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공문서 제작 시스템</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap');
+
+        :root {
+            --a4-width: 210mm;
+            --a4-height: 297mm;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        /* A4 미리보기 영역 스타일 */
+        .a4-container {
+            width: var(--a4-width);
+            min-height: var(--a4-height);
+            padding: 20mm 25mm;
+            margin: auto;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            color: black;
+            font-size: 12pt;
+            line-height: 1.6;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #preview-section, #preview-section * {
+                visibility: visible;
+            }
+            #preview-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+
+        .document-header {
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .official-seal {
+            width: 80px;
+            height: 80px;
+            border: 2px solid red;
+            color: red;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14pt;
+            position: absolute;
+            right: 25mm;
+            bottom: 40mm;
+            opacity: 0.8;
+            transform: rotate(-5deg);
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden">
+
+    <div class="flex h-full">
+        <!-- 왼쪽: 입력 폼 (Scrollable) -->
+        <div class="w-1/3 h-full p-6 bg-white border-r border-gray-200 overflow-y-auto no-print">
+            <h1 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">공문서 설정</h1>
+            
+            <div class="space-y-4">
+                <section>
+                    <label class="block text-sm font-medium text-gray-700">발신 기관명</label>
+                    <input type="text" id="input-sender" value="대한민국 주식회사" class="mt-1 block w-full border border-gray-300 rounded-md p-2 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                </section>
+
+                <section>
+                    <label class="block text-sm font-medium text-gray-700">수신</label>
+                    <input type="text" id="input-receiver" value="수신자 제위" class="mt-1 block w-full border border-gray-300 rounded-md p-2 shadow-sm">
+                </section>
+
+                <section>
+                    <label class="block text-sm font-medium text-gray-700">참조</label>
+                    <input type="text" id="input-ref" value="관리본부장" class="mt-1 block w-full border border-gray-300 rounded-md p-2 shadow-sm">
+                </section>
+
+                <hr>
+
+                <section>
+                    <label class="block text-sm font-medium text-gray-700">문서 번호</label>
+                    <input type="text" id="input-docNum" value="대주-2024-001" class="mt-1 block w-full border border-gray-300 rounded-md p-2 shadow-sm">
+                </section>
+
+                <section>
+                    <label class="block text-sm font-medium text-gray-700">시행 일자</label>
+                    <input type="date" id="input-date" class="mt-1 block w-full border border-gray-300 rounded-md p-2 shadow-sm">
+                </section>
+
+                <hr>
+
+                <section>
+                    <label class="block text-sm font-medium text-gray-700 font-bold">제목</label>
+                    <input type="text" id="input-title" value="2024년도 사업계획 승인 요청의 건" class="mt-1 block w-full border border-gray-300 rounded-md p-2 shadow-sm font-bold">
+                </section>
+
+                <section>
+                    <label class="block text-sm font-medium text-gray-700">본문 내용</label>
+                    <textarea id="input-content" rows="10" class="mt-1 block w-full border border-gray-300 rounded-md p-2 shadow-sm">1. 귀 사의 일익 번창하심을 기원합니다.
+
+2. 당사에서는 2024년 경영 목표 달성을 위해 다음과 같이 사업계획을 수립하였는바, 검토 후 승인하여 주시기 바랍니다.
+
+- 다 음 -
+
+가. 기간: 2024년 1월 ~ 12월
+나. 대상: 전 부서 및 지점
+다. 주요 내용: 매출 극대화 및 비용 절감 방안
+
+3. 관련 서류는 별첨을 확인하여 주시기 바랍니다. 끝.</textarea>
+                </section>
+
+                <section>
+                    <label class="block text-sm font-medium text-gray-700">발신인 명의</label>
+                    <input type="text" id="input-footer" value="대한민국 주식회사 대표이사 홍길동" class="mt-1 block w-full border border-gray-300 rounded-md p-2 shadow-sm">
+                </section>
+
+                <button onclick="window.print()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-md hover:bg-blue-700 transition duration-200">
+                    인쇄하기 (PDF 저장)
+                </button>
+            </div>
+        </div>
+
+        <!-- 오른쪽: 미리보기 (Scrollable Container) -->
+        <div class="flex-1 h-full bg-gray-100 overflow-y-auto p-8 flex justify-center">
+            <div id="preview-section" class="a4-container relative">
+                <!-- 헤더 영역 -->
+                <div class="document-header text-center">
+                    <h2 id="view-sender" class="text-3xl font-extrabold tracking-widest mb-4">대한민국 주식회사</h2>
+                </div>
+
+                <!-- 수신/참조 정보 -->
+                <div class="mb-4">
+                    <div class="flex">
+                        <span class="w-24 font-bold">수 신 :</span>
+                        <span id="view-receiver">수신자 제위</span>
+                    </div>
+                    <div class="flex">
+                        <span class="w-24 font-bold">(참 조) :</span>
+                        <span id="view-ref">관리본부장</span>
+                    </div>
+                </div>
+
+                <!-- 문서 기본 정보 -->
+                <div class="mb-6 space-y-1">
+                    <div class="flex border-t border-gray-200 pt-2 text-sm">
+                        <span class="w-24 font-bold">문서번호 :</span>
+                        <span id="view-docNum">대주-2024-001</span>
+                    </div>
+                    <div class="flex text-sm">
+                        <span class="w-24 font-bold">시행일자 :</span>
+                        <span id="view-date">2024. 01. 01.</span>
+                    </div>
+                </div>
+
+                <!-- 제목 -->
+                <div class="border-t border-b border-black py-2 mb-8">
+                    <h3 class="font-bold flex">
+                        <span class="w-24">제 목 :</span>
+                        <span id="view-title">2024년도 사업계획 승인 요청의 건</span>
+                    </h3>
+                </div>
+
+                <!-- 본문 -->
+                <div id="view-content" class="flex-1 whitespace-pre-line min-h-[300px]">
+                    1. 귀 사의 일익 번창하심을 기원합니다.
+                    
+                    2. 당사에서는 2024년 경영 목표 달성을 위해 다음과 같이 사업계획을 수립하였는바, 검토 후 승인하여 주시기 바랍니다.
+                    
+                    - 다 음 -
+                    
+                    가. 기간: 2024년 1월 ~ 12월
+                    나. 대상: 전 부서 및 지점
+                    다. 주요 내용: 매출 극대화 및 비용 절감 방안
+                    
+                    3. 관련 서류는 별첨을 확인하여 주시기 바랍니다. 끝.
+                </div>
+
+                <!-- 하단 발송인 -->
+                <div class="mt-20 relative">
+                    <div id="view-footer" class="text-2xl font-bold text-center border-t-2 border-black pt-10">
+                        대한민국 주식회사 대표이사 홍길동
+                    </div>
+                    <!-- 관인 -->
+                    <div class="official-seal">
+                        직인생략
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 초기 날짜 설정
+        document.getElementById('input-date').valueAsDate = new Date();
+
+        // 입력 요소들과 출력 요소들 매핑
+        const inputs = [
+            { id: 'input-sender', target: 'view-sender' },
+            { id: 'input-receiver', target: 'view-receiver' },
+            { id: 'input-ref', target: 'view-ref' },
+            { id: 'input-docNum', target: 'view-docNum' },
+            { id: 'input-title', target: 'view-title' },
+            { id: 'input-footer', target: 'view-footer' }
+        ];
+
+        // 텍스트 동기화 함수
+        function updatePreview() {
+            inputs.forEach(item => {
+                const val = document.getElementById(item.id).value;
+                document.getElementById(item.target).innerText = val;
+            });
+
+            // 본문 업데이트 (줄바꿈 유지)
+            const content = document.getElementById('input-content').value;
+            document.getElementById('view-content').innerText = content;
+
+            // 날짜 업데이트
+            const dateVal = document.getElementById('input-date').value;
+            if(dateVal) {
+                const d = new Date(dateVal);
+                document.getElementById('view-date').innerText = 
+                    `${d.getFullYear()}. ${String(d.getMonth() + 1).padStart(2, '0')}. ${String(d.getDate()).padStart(2, '0')}.`;
+            }
+        }
+
+        // 모든 입력창에 이벤트 리스너 등록
+        document.querySelectorAll('input, textarea').forEach(el => {
+            el.addEventListener('input', updatePreview);
+        });
+
+        // 초기화 실행
+        updatePreview();
+    </script>
+</body>
+</html>
